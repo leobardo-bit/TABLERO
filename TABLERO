@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0e0e0e;color:#e0e0e0;font-family:system-ui,sans-serif;font-size:13px}
+header{background:#111;border-bottom:1px solid #1f1f1f;padding:0 20px;height:50px;display:flex;align-items:center;gap:28px;position:sticky;top:0;z-index:50}
+.logo{color:#e63b2e;font-weight:800;font-size:17px;letter-spacing:1px}
+.hright{margin-left:auto;display:flex;align-items:center;gap:10px}
+.sdot{width:7px;height:7px;background:#22c55e;border-radius:50%;animation:blink 2s infinite}
+.sdot.err{background:#e63b2e}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.stime{font-size:11px;color:#22c55e}
+.sbtn{background:#e63b2e;border:none;color:#fff;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer}
+.sbtn:hover{background:#c9302a}
+.main{padding:18px 20px}
+.ptitle{text-align:center;color:#f0f0f0;font-weight:800;font-size:26px;letter-spacing:1px;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#161616;border:1px solid #222;border-radius:10px;padding:16px 18px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:10px 10px 0 0}
+.kpi.red::before{background:#e63b2e}
+.kpi.green::before{background:#22c55e}
+.kpi.amber::before{background:#f59e0b}
+.kpi.blue::before{background:#3b82f6}
+.klabel{color:#555;font-size:10px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.kval{font-size:24px;font-weight:700;color:#f0f0f0}
+.ksub{color:#444;font-size:11px;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.card{background:#161616;border:1px solid #222;border-radius:10px;padding:16px 18px}
+.ctitle{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.cdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+table{width:100%;border-collapse:collapse}
+th{color:#444;font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;padding:3px 8px 7px;text-align:left}
+th.r,td.r{text-align:right}
+td{padding:6px 8px;border-top:1px solid #1c1c1c;font-size:12px;color:#ccc}
+tr:last-child td{border-top:1px solid #2a2a2a;color:#e0e0e0;font-weight:600}
+tr:hover:not(:last-child) td{background:#1a1a1a}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;white-space:nowrap}
+.p1{background:#1f1111;color:#e87070}
+.p2{background:#1a1a11;color:#d4b060}
+.p3{background:#111820;color:#60a0d4}
+.p4{background:#161620;color:#7080d4}
+.p5{background:#1a1120;color:#b060d4}
+.p6{background:#0f1a0f;color:#22c55e}
+.bar-wrap{margin-top:12px}
+.bar-row{margin-bottom:9px}
+.bar-label{display:flex;justify-content:space-between;margin-bottom:3px;font-size:11px;color:#888}
+.bar-track{background:#1e1e1e;border-radius:3px;height:5px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .7s ease}
+.mes-grid{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:4px 10px;align-items:center}
+.mes-label{color:#444;font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding-bottom:6px;border-bottom:1px solid #1c1c1c}
+.mes-row{display:contents}
+.mes-row>*{padding:6px 0;border-bottom:1px solid #1c1c1c;font-size:12px}
+.mes-row.tot>*{border-bottom:none;font-weight:600;color:#e0e0e0;padding-top:10px}
+.mtag{padding:2px 10px;border-radius:10px;font-size:10px;font-weight:700;text-align:center;display:inline-block}
+.m1{background:#1f1f2a;color:#8090e0}
+.m2{background:#1a1020;color:#c070e0}
+.m3{background:#2a1010;color:#e87070}
+.m4{background:#1f1505;color:#e0a040}
+.num-r{text-align:right;color:#ccc}
+.prom-r{text-align:right;color:#555;font-size:11px}
+.err-box{color:#e63b2e;font-size:12px;padding:12px;background:#1c1010;border-radius:6px;border:1px solid #3a1a1a;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">i10x</div>
+  <div class="hright">
+    <div class="sdot" id="dot"></div>
+    <span class="stime" id="ts">Cargando...</span>
+    <button class="sbtn" onclick="loadData()">↻ Sincronizar</button>
+  </div>
+</header>
+
+<div class="main">
+  <div class="ptitle">PARTICIPACIONES 2026</div>
+
+  <div class="kpis">
+    <div class="kpi red"><div class="klabel">Total Unidades</div><div class="kval" id="k-tu">—</div><div class="ksub">portafolio activo</div></div>
+    <div class="kpi green"><div class="klabel">Valor Total U.B.</div><div class="kval" id="k-ub">—</div><div class="ksub">utilidad bruta acumulada</div></div>
+    <div class="kpi amber"><div class="klabel">Cobradas 2026</div><div class="kval" id="k-cu">—</div><div class="ksub" id="k-cub">—</div></div>
+    <div class="kpi blue"><div class="klabel">Promedio U.B.</div><div class="kval" id="k-prom">—</div><div class="ksub">por unidad</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="ctitle"><span class="cdot" style="background:#e63b2e"></span>STATUS GENERAL</div>
+      <div id="sg"></div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span class="cdot" style="background:#22c55e"></span>¿CÓMO VAMOS? 2026</div>
+      <div id="cv"></div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="card">
+      <div class="ctitle"><span class="cdot" style="background:#e63b2e"></span>STATUS OCUPACIÓN</div>
+      <div id="oc"></div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span class="cdot" style="background:#a855f7"></span>STATUS OP. DE COMPRA</div>
+      <div id="op"></div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span class="cdot" style="background:#3b82f6"></span>STATUS OBRA</div>
+      <div id="ob"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle"><span class="cdot" style="background:#22c55e"></span>STATUS OPERACIÓN DE CRÉDITO DE VENTA</div>
+    <div id="cr"></div>
+  </div>
+</div>
+
+<script>
+const SHEET_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vS8eBei2qMQo4VXHtDbbX0dlf-PNhjSvMhWr4UdCzYgmcmXrvrlprKLVxB3digkXYWsrv3egk1wFyFj/pub?gid=1777446382&single=true&output=csv';
+const PROXIES=[
+  'https://corsproxy.io/?'+encodeURIComponent(SHEET_URL),
+  'https://api.allorigins.win/raw?url='+encodeURIComponent(SHEET_URL),
+  'https://proxy.cors.sh/'+SHEET_URL,
+];
+let CSV=PROXIES[0];
+
+function fmt$(n){
+  const num=parseFloat(String(n).replace(/[$,]/g,''));
+  if(isNaN(num))return'—';
+  return'$'+Math.round(num).toLocaleString('es-MX');
+}
+function fmtN(n){
+  const num=parseFloat(String(n).replace(/[$,]/g,''));
+  return isNaN(num)?'—':Math.round(num).toLocaleString('es-MX');
+}
+
+function parseCsv(txt){
+  const lines=txt.trim().split('\n');
+  const obj={};
+  lines.forEach(line=>{
+    const parts=line.split(',');
+    const key=(parts[0]||'').replace(/^"|"$/g,'').trim();
+    const val=(parts[1]||'').replace(/^"|"$/g,'').trim();
+    if(key)obj[key]=val;
+  });
+  return obj;
+}
+
+function bar(label,n,total,color){
+  const pct=total>0?Math.round(n/total*100):0;
+  return`<div class="bar-row"><div class="bar-label"><span>${label}</span><span>${n} u</span></div>
+  <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div></div>`;
+}
+
+function render(d){
+  const tu=fmtN(d.TOTAL_U);
+  const tub=fmt$(d.TOTAL_UB);
+  const cu=fmtN(d.COB_U);
+  const cub=fmt$(d.COB_UB);
+  const totalN=parseFloat(String(d.TOTAL_U).replace(/[$,]/g,''))||53;
+  const tubN=parseFloat(String(d.TOTAL_UB).replace(/[$,]/g,''))||0;
+  const prom=totalN?fmt$(tubN/totalN):'—';
+
+  document.getElementById('k-tu').textContent=tu;
+  document.getElementById('k-ub').textContent=tub;
+  document.getElementById('k-cu').textContent=cu;
+  document.getElementById('k-cub').textContent=cub;
+  document.getElementById('k-prom').textContent=prom;
+
+  // STATUS GENERAL
+  const sg=[
+    {k:'NEG',label:'2.- NEGOCIACION OCUPANTE',cls:'p1',color:'#e87070'},
+    {k:'CONV',label:'2.5 CONVENIO DESOCUPACIÓN',cls:'p2',color:'#d4b060'},
+    {k:'DES',label:'3.- DESOCUPADAS X VENDER',cls:'p3',color:'#60a0d4'},
+    {k:'OBRA',label:'5.- OBRA',cls:'p4',color:'#7080d4'},
+    {k:'CRED',label:'6.- OPERACION DE CREDITO',cls:'p5',color:'#b060d4'},
+    {k:'COB',label:'7.- COBRADAS 2026',cls:'p6',color:'#22c55e'},
+  ];
+  let sgHtml='<table><thead><tr><th>Status</th><th class="r">U</th><th class="r">U.B.</th></tr></thead><tbody>';
+  sg.forEach(s=>{
+    const u=fmtN(d[s.k+'_U']),ub=fmt$(d[s.k+'_UB']);
+    sgHtml+=`<tr><td><span class="pill ${s.cls}">${s.label}</span></td><td class="r">${u}</td><td class="r">${ub}</td></tr>`;
+  });
+  sgHtml+=`<tr><td><strong>Suma total</strong></td><td class="r"><strong>${tu}</strong></td><td class="r"><strong>${tub}</strong></td></tr></tbody></table>`;
+  sgHtml+='<div class="bar-wrap">';
+  sg.forEach(s=>{ sgHtml+=bar(s.label.split('.-')[1]||s.label, fmtN(d[s.k+'_U']), totalN, s.color); });
+  sgHtml+='</div>';
+  document.getElementById('sg').innerHTML=sgHtml;
+
+  // CÓMO VAMOS
+  const meses=[
+    {k:'PEND',label:'1 PENDIENTE 2025',cls:'m1'},
+    {k:'ENE',label:'ENERO',cls:'m2'},
+    {k:'FEB',label:'FEBRERO 2026',cls:'m3'},
+    {k:'MAR',label:'MARZO 2026',cls:'m4'},
+  ];
+  let cvHtml=`<div class="mes-grid">
+    <span class="mes-label">Mes</span><span class="mes-label" style="text-align:right">U</span>
+    <span class="mes-label" style="text-align:right">U.B.</span><span class="mes-label" style="text-align:right">Prom.</span>`;
+  meses.forEach(m=>{
+    const u=d[m.k+'_U'],ub=d[m.k+'_UB'],pr=d[m.k+'_PROM'];
+    cvHtml+=`<div class="mes-row">
+      <span><span class="mtag ${m.cls}">${m.label}</span></span>
+      <span class="num-r">${fmtN(u)}</span>
+      <span class="num-r">${fmt$(ub)}</span>
+      <span class="prom-r">${fmt$(pr)}</span>
+    </div>`;
+  });
+  cvHtml+=`<div class="mes-row tot">
+    <span>Suma total</span><span class="num-r">${tu}</span>
+    <span class="num-r">${tub}</span><span class="prom-r" style="color:#ccc">${prom}</span>
+  </div></div>`;
+  document.getElementById('cv').innerHTML=cvHtml;
+
+  // OCUPACIÓN — estáticos (no están en la hoja DATOS aún)
+  document.getElementById('oc').innerHTML=`<table><thead><tr><th>Status</th><th class="r">U</th></tr></thead><tbody>
+    <tr><td>3. EN NEGOCIACIÓN</td><td class="r">6</td></tr>
+    <tr><td>4. CONVENIO DESOCUPACIÓN</td><td class="r">8</td></tr>
+    <tr><td>5. DESOCUPADA</td><td class="r">39</td></tr>
+    <tr><td><strong>Suma total</strong></td><td class="r"><strong>${tu}</strong></td></tr>
+  </tbody></table>
+  <div class="bar-wrap">
+    ${bar('En negociación',6,totalN,'#e63b2e')}
+    ${bar('Convenio',8,totalN,'#f59e0b')}
+    ${bar('Desocupada',39,totalN,'#22c55e')}
+  </div>`;
+
+  document.getElementById('op').innerHTML=`<table><thead><tr><th>Status</th><th class="r">U</th></tr></thead><tbody>
+    <tr><td>0. INTEGRANDO EXPEDIENTE</td><td class="r">15</td></tr>
+    <tr><td>1. FIRMAR CARTA PODER</td><td class="r">38</td></tr>
+    <tr><td><strong>Suma total</strong></td><td class="r"><strong>${tu}</strong></td></tr>
+  </tbody></table>
+  <div class="bar-wrap">
+    ${bar('Integrando exp.',15,totalN,'#a855f7')}
+    ${bar('Firmar carta poder',38,totalN,'#e63b2e')}
+  </div>`;
+
+  document.getElementById('ob').innerHTML=`<table><thead><tr><th>Status</th><th class="r">U</th></tr></thead><tbody>
+    <tr><td>1. LEVANTAMIENTO</td><td class="r">19</td></tr>
+    <tr><td>3. OBRA EN PROCESO</td><td class="r">7</td></tr>
+    <tr><td>5. ENTREGADA</td><td class="r">27</td></tr>
+    <tr><td><strong>Suma total</strong></td><td class="r"><strong>${tu}</strong></td></tr>
+  </tbody></table>
+  <div class="bar-wrap">
+    ${bar('Levantamiento',19,totalN,'#e63b2e')}
+    ${bar('Obra en proceso',7,totalN,'#f59e0b')}
+    ${bar('Entregada',27,totalN,'#22c55e')}
+  </div>`;
+
+  // CRÉDITO DE VENTA — estático
+  document.getElementById('cr').innerHTML=`<table><thead><tr><th>Status</th><th class="r">U</th><th class="r">U.B.</th></tr></thead><tbody>
+    <tr><td>1. DISPONIBLE</td><td class="r">24</td><td class="r">$4,013,267</td></tr>
+    <tr><td>2. X INTEGRAR</td><td class="r">2</td><td class="r">$363,335</td></tr>
+    <tr><td>3. X INSCRBIR</td><td class="r">3</td><td class="r">$546,727</td></tr>
+    <tr><td>4. X DICTAMINAR</td><td class="r">1</td><td class="r">$170,123</td></tr>
+    <tr><td>5. X FIRMAR ESCRITURAS</td><td class="r">3</td><td class="r">$627,194</td></tr>
+    <tr><td>6. FIRMADA POR COBRAR</td><td class="r">1</td><td class="r">$180,304</td></tr>
+    <tr><td>7. COBRADA</td><td class="r">19</td><td class="r">$3,975,575</td></tr>
+    <tr><td><strong>Suma total</strong></td><td class="r"><strong>${tu}</strong></td><td class="r"><strong>${tub}</strong></td></tr>
+  </tbody></table>`;
+
+  // Sync status
+  const now=new Date();
+  document.getElementById('ts').textContent='Actualizado '+now.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('dot').classList.remove('err');
+}
+
+async function tryFetch(url){
+  const res=await fetch(url,{cache:'no-store'});
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const txt=await res.text();
+  if(txt.includes('<html')||txt.includes('<!DOCTYPE'))throw new Error('HTML response');
+  return txt;
+}
+
+async function loadData(){
+  document.getElementById('ts').textContent='Sincronizando...';
+  let lastErr='';
+  for(const proxy of PROXIES){
+    try{
+      const txt=await tryFetch(proxy);
+      const d=parseCsv(txt);
+      render(d);
+      return;
+    }catch(e){lastErr=e.message}
+  }
+  document.getElementById('ts').textContent='Error: '+lastErr;
+  document.getElementById('dot').classList.add('err');
+}
+
+loadData();
+setInterval(loadData,60000);
+</script>
+</body>
+</html>
